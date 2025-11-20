@@ -1,0 +1,501 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DB TOOL</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <style>
+        :root {
+            --primary-color: #2a4d69;
+            --secondary-color: #4b86b4;
+            --light-color: #e0fbfc;
+            --dark-color: #1e1e1e;
+            --white: #ffffff;
+            --gray: #f5f5f5;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Poppins', sans-serif;
+        }
+
+        body {
+            background-color: var(--light-color);
+            color: var(--dark-color);
+            min-height: 100vh;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        .header {
+            background-color: var(--primary-color);
+            color: var(--white);
+            padding: 15px 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-radius: 10px;
+            margin-bottom: 30px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+
+        .header h1 {
+            font-size: 24px;
+            font-weight: 600;
+        }
+
+        /* Login Screen Styles */
+        .login-container {
+            background-color: var(--white);
+            border-radius: 10px;
+            padding: 40px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+            max-width: 450px;
+            margin: 50px auto;
+            text-align: center;
+            display: none; /* Hidden by default */
+        }
+
+        .login-container.active {
+            display: block; /* Shown when active */
+        }
+
+        .login-container h2 {
+            margin-bottom: 25px;
+            color: var(--primary-color);
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+            text-align: left;
+        }
+
+        .form-group input {
+            width: 100%;
+            padding: 12px 15px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            font-size: 16px;
+        }
+
+        .btn {
+            background-color: var(--secondary-color);
+            color: var(--white);
+            border: none;
+            padding: 12px 25px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: 500;
+            transition: background-color 0.3s, transform 0.2s;
+            margin: 5px;
+        }
+
+        .btn:hover {
+            background-color: var(--primary-color);
+            transform: translateY(-2px);
+        }
+
+        .btn-primary {
+            background-color: var(--primary-color);
+        }
+
+        .btn-primary:hover {
+            background-color: #1a3a52;
+        }
+        
+        .btn-secondary {
+            background-color: #6c757d;
+        }
+
+        .btn-secondary:hover {
+            background-color: #5a6268;
+        }
+
+        /* Home Screen Styles */
+        .home-container {
+            display: none; /* Hidden by default */
+        }
+
+        .home-container.active {
+            display: block; /* Shown when active */
+        }
+
+        .files-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 25px;
+        }
+
+        .file-card {
+            background-color: var(--white);
+            border-radius: 10px;
+            overflow: hidden;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+            transition: transform 0.3s, box-shadow 0.3s;
+        }
+
+        .file-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 16px rgba(0, 0, 0, 0.15);
+        }
+
+        .file-image {
+            width: 100%;
+            height: 200px;
+            object-fit: cover;
+            background-color: #f0f0f0;
+        }
+
+        .file-info {
+            padding: 20px;
+        }
+
+        .file-title {
+            font-size: 18px;
+            font-weight: 600;
+            margin-bottom: 10px;
+            color: var(--primary-color);
+        }
+
+        .file-description {
+            color: #666;
+            margin-bottom: 15px;
+            font-size: 14px;
+        }
+
+        .apply-btn {
+            width: 100%;
+            background-color: var(--secondary-color);
+        }
+
+        .apply-btn:hover {
+            background-color: var(--primary-color);
+        }
+
+        /* Update Screen Styles */
+        .update-container {
+            background-color: var(--white);
+            border-radius: 10px;
+            padding: 40px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+            max-width: 600px;
+            margin: 50px auto;
+            text-align: center;
+            display: none; /* Hidden by default */
+        }
+
+        .update-container.active {
+            display: block; /* Shown when active */
+        }
+
+        .update-container h2 {
+            margin-bottom: 20px;
+            color: var(--primary-color);
+        }
+
+        .update-container p {
+            margin-bottom: 25px;
+            color: #555;
+        }
+
+        /* Notification Styles */
+        .notification {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            background-color: #2ecc71;
+            color: white;
+            padding: 15px 25px;
+            border-radius: 5px;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+            transform: translateX(150%);
+            transition: transform 0.4s ease;
+            z-index: 1000;
+        }
+
+        .notification.show {
+            transform: translateX(0);
+        }
+
+        .notification.error {
+            background-color: #e74c3c;
+        }
+
+        /* Loading Spinner */
+        .loading {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 200px;
+        }
+
+        .spinner {
+            width: 50px;
+            height: 50px;
+            border: 5px solid rgba(0, 0, 0, 0.1);
+            border-radius: 50%;
+            border-top-color: var(--primary-color);
+            animation: spin 1s ease-in-out infinite;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Header is always visible -->
+        <div class="header">
+            <h1 id="appTitle">DB TOOL</h1>
+            <!-- Logout button is hidden until logged in -->
+            <button class="btn btn-secondary" id="logoutBtn" style="display: none;">Logout</button>
+        </div>
+
+        <!-- Login Screen -->
+        <div class="login-container active" id="loginContainer">
+            <h2>Login to DB TOOL</h2>
+            <div class="form-group">
+                <input type="password" id="userPassword" placeholder="Enter password">
+            </div>
+            <div>
+                <button class="btn btn-primary" id="loginBtn">Login</button>
+                <button class="btn btn-secondary" id="getPasswordBtn">Get Password</button>
+            </div>
+        </div>
+
+        <!-- Home Screen (shown after login) -->
+        <div class="home-container" id="homeContainer">
+            <div class="loading" id="loading">
+                <div class="spinner"></div>
+            </div>
+            <div class="files-grid" id="filesGrid">
+                <!-- Files will be loaded here from Firebase -->
+            </div>
+        </div>
+
+        <!-- Update Screen (shown if admin turns app off) -->
+        <div class="update-container" id="updateContainer">
+            <h2>App Update Required</h2>
+            <p>Please update the app to continue using it. Click the button below to get the latest version.</p>
+            <button class="btn btn-primary" id="updateBtn">Update Now</button>
+        </div>
+    </div>
+
+    <!-- Notification Element -->
+    <div class="notification" id="notification"></div>
+
+    <!-- Firebase SDK -->
+    <script src="https://www.gstatic.com/firebasejs/9.6.1/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.6.1/firebase-database-compat.js"></script>
+
+    <script>
+        // Firebase configuration (same as admin panel)
+        const firebaseConfig = {
+  apiKey: "AIzaSyB9lfoiD7r52JO3p2lQZVoo4fFRdv92Pn8",
+  authDomain: "apps-store-89df0.firebaseapp.com",
+  databaseURL: "https://apps-store-89df0-default-rtdb.firebaseio.com",
+  projectId: "apps-store-89df0",
+  storageBucket: "apps-store-89df0.firebasestorage.app",
+  messagingSenderId: "395629015408",
+  appId: "1:395629015408:web:55494f273b2981ce771fb5"
+};
+
+        // Initialize Firebase
+        firebase.initializeApp(firebaseConfig);
+        const database = firebase.database();
+
+        // DOM elements
+        const loginContainer = document.getElementById('loginContainer');
+        const homeContainer = document.getElementById('homeContainer');
+        const updateContainer = document.getElementById('updateContainer');
+        const loginBtn = document.getElementById('loginBtn');
+        const getPasswordBtn = document.getElementById('getPasswordBtn');
+        const logoutBtn = document.getElementById('logoutBtn');
+        const updateBtn = document.getElementById('updateBtn');
+        const filesGrid = document.getElementById('filesGrid');
+        const loading = document.getElementById('loading');
+        const appTitle = document.getElementById('appTitle');
+        const notification = document.getElementById('notification');
+
+        // App status and settings
+        let appStatus = true;
+        let updateLink = '';
+        let appPassword = '';
+
+        // Check if user is already logged in on page load
+        window.addEventListener('DOMContentLoaded', () => {
+            const isLoggedIn = localStorage.getItem('userLoggedIn');
+            if (isLoggedIn === 'true') {
+                // If logged in, directly check app status and show home screen
+                checkAppStatus();
+            } else {
+                // If not logged in, load app settings (for password) and show login screen
+                loadAppSettings();
+            }
+        });
+
+        // Load app settings (like password and app status)
+        function loadAppSettings() {
+            database.ref('settings').on('value', (snapshot) => {
+                const settings = snapshot.val();
+                if (settings) {
+                    appTitle.textContent = settings.appName || 'DB TOOL';
+                    appPassword = settings.appPassword || '';
+                    updateLink = settings.updateLink || '';
+                    appStatus = settings.appStatus !== undefined ? settings.appStatus : true;
+                }
+            });
+        }
+
+        // Check app status before showing home screen
+        function checkAppStatus() {
+            database.ref('settings').on('value', (snapshot) => {
+                const settings = snapshot.val();
+                if (settings) {
+                    appTitle.textContent = settings.appName || 'DB TOOL';
+                    appStatus = settings.appStatus !== undefined ? settings.appStatus : true;
+                    updateLink = settings.updateLink || '';
+
+                    if (appStatus) {
+                        // If app is ON, show the home screen with files
+                        showHomeScreen();
+                        loadFiles();
+                    } else {
+                        // If app is OFF, show the update screen
+                        showUpdateScreen();
+                    }
+                }
+            });
+        }
+
+        // Login functionality
+        loginBtn.addEventListener('click', () => {
+            const password = document.getElementById('userPassword').value;
+
+            if (!password) {
+                showNotification('Please enter a password', 'error');
+                return;
+            }
+
+            // Get app password from Firebase
+            database.ref('settings/appPassword').once('value', (snapshot) => {
+                const correctPassword = snapshot.val();
+
+                if (password === correctPassword) {
+                    localStorage.setItem('userLoggedIn', 'true');
+                    showNotification('Login successful!');
+                    checkAppStatus(); // Check status and then show home screen
+                } else {
+                    showNotification('Incorrect password', 'error');
+                }
+            });
+        });
+
+        // Get password functionality
+        getPasswordBtn.addEventListener('click', () => {
+            showNotification('Password can be obtained from the app administrator');
+        });
+
+        // Logout functionality
+        logoutBtn.addEventListener('click', () => {
+            localStorage.setItem('userLoggedIn', 'false');
+            showNotification('Logged out successfully');
+            showLoginScreen(); // Go back to the login screen
+        });
+
+        // Update button functionality
+        updateBtn.addEventListener('click', () => {
+            if (updateLink) {
+                window.open(updateLink, '_blank');
+            } else {
+                showNotification('Update link not available', 'error');
+            }
+        });
+
+        // Function to show the Login Screen
+        function showLoginScreen() {
+            loginContainer.classList.add('active');
+            homeContainer.classList.remove('active');
+            updateContainer.classList.remove('active');
+            logoutBtn.style.display = 'none';
+        }
+
+        // Function to show the Home Screen
+        function showHomeScreen() {
+            loginContainer.classList.remove('active');
+            homeContainer.classList.add('active');
+            updateContainer.classList.remove('active');
+            logoutBtn.style.display = 'block';
+        }
+
+        // Function to show the Update Screen
+        function showUpdateScreen() {
+            loginContainer.classList.remove('active');
+            homeContainer.classList.remove('active');
+            updateContainer.classList.add('active');
+            logoutBtn.style.display = 'none';
+        }
+
+        // Load files from Firebase and display them
+        function loadFiles() {
+            loading.style.display = 'flex';
+            filesGrid.innerHTML = '';
+
+            database.ref('files').on('value', (snapshot) => {
+                loading.style.display = 'none';
+                const files = snapshot.val();
+
+                if (files) {
+                    Object.keys(files).forEach(fileId => {
+                        const file = files[fileId];
+                        const fileCard = document.createElement('div');
+                        fileCard.className = 'file-card';
+                        fileCard.innerHTML = `
+                            <img src="${file.image}" alt="${file.title}" class="file-image">
+                            <div class="file-info">
+                                <h3 class="file-title">${file.title}</h3>
+                                <p class="file-description">${file.description || ''}</p>
+                                <button class="btn apply-btn" data-link="${file.link}">Apply</button>
+                            </div>
+                        `;
+                        filesGrid.appendChild(fileCard);
+                    });
+
+                    // Add event listeners for apply buttons
+                    document.querySelectorAll('.apply-btn').forEach(btn => {
+                        btn.addEventListener('click', (e) => {
+                            const link = e.currentTarget.getAttribute('data-link');
+                            window.open(link, '_blank');
+                        });
+                    });
+                } else {
+                    filesGrid.innerHTML = '<p style="text-align: center; width: 100%; color: #777;">No files available</p>';
+                }
+            });
+        }
+
+        // Function to show notifications
+        function showNotification(message, type = 'success') {
+            notification.textContent = message;
+            notification.className = 'notification show'; // Reset classes
+            if (type === 'error') {
+                notification.classList.add('error');
+            }
+
+            setTimeout(() => {
+                notification.classList.remove('show');
+            }, 3000);
+        }
+    </script>
+</body>
+</html>
